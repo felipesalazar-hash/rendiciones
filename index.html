@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Rendición de gastos</title>
+<style>
+:root{--verde:#17463c;--claro:#e4eeea;--fondo:#f3f5f4;--tinta:#1b2421;--gris:#5b6763;--linea:#c9d2ce;--rojo:#a3271c;--ambar:#805300}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 16px 48px}
+header{background:var(--verde);color:#fff;padding:18px 16px 14px}
+header div{max-width:488px;margin:0 auto}
+h1{font-size:1.25rem;margin:0}
+h2{font-size:1.15rem;margin:0 0 4px}
+#saldo{margin:4px 0 0;opacity:.92}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:48px;border-radius:10px;border:1px solid var(--linea);background:#fff;font-weight:600;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.foto:focus-within{outline:3px solid #5da693;outline-offset:2px}
+nav button[aria-current=true]{background:var(--claro);border-color:var(--verde);color:var(--verde)}
+.principal{width:100%;background:var(--verde);border-color:var(--verde);color:#fff;min-height:54px;font-size:1.05rem}
+.principal:disabled{opacity:.6}
+label,legend{display:block;font-weight:600;margin:0 0 6px;padding:0}
+.campo{margin:0 0 18px;border:0;padding:0;min-width:0}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8d9a95;border-radius:10px;background:#fff}
+textarea{min-height:84px;resize:vertical}
+#monto{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ayuda{color:var(--gris);font-size:.92rem;margin:6px 0 0}
+.foto{display:flex;align-items:center;justify-content:center;text-align:center;min-height:132px;border:2px dashed var(--verde);border-radius:14px;background:var(--claro);color:var(--verde);font-size:1.1rem;cursor:pointer;position:relative;padding:16px}
+.foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#vistas{display:flex;gap:10px;flex-wrap:wrap}
+#vistas:not(:empty){margin-top:12px}
+.vista{width:100px}
+.vista img,.vista span{display:flex;align-items:center;justify-content:center;width:100px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--linea);background:#fff;font-weight:700}
+.vista button{width:100%;min-height:44px;margin-top:4px;font-size:.9rem}
+.marca{display:flex;gap:12px;align-items:center;font-weight:400;min-height:44px;margin:0}
+.marca input{width:22px;height:22px;accent-color:var(--verde);flex:none}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opciones label{position:relative;margin:0;font-weight:500}
+.opciones input{position:absolute;opacity:0;inset:0}
+.opciones span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px;border:1px solid #8d9a95;border-radius:10px;background:#fff}
+.opciones input:checked+span{background:var(--verde);border-color:var(--verde);color:#fff}
+.opciones input:focus-visible+span{outline:3px solid #5da693;outline-offset:2px}
+.mensaje{border-radius:10px;padding:12px 14px;margin:0 0 16px;background:var(--claro);color:var(--verde);font-weight:600}
+.mensaje.error{background:#fae9e7;color:var(--rojo)}
+.gasto{background:#fff;border:1px solid var(--linea);border-radius:12px;padding:14px;margin:0 0 10px;overflow-wrap:anywhere}
+.linea{display:flex;justify-content:space-between;gap:12px;font-weight:700}
+.linea span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.gasto p{margin:4px 0 0}
+.estado{font-weight:700;color:var(--gris)}
+.estado.Aprobado{color:var(--verde)}.estado.Observado{color:var(--ambar)}.estado.Rechazado{color:var(--rojo)}
+.gasto button{width:100%;margin-top:10px;color:var(--verde);border-color:var(--verde)}
+#pin{font-size:1.6rem;letter-spacing:.4em;text-align:center}
+</style>
+</head>
+<body>
+<header><div><h1 id="titulo">Rendición de gastos</h1><p id="saldo" hidden></p></div></header>
+<main>
+  <p id="mensaje" class="mensaje" role="status" tabindex="-1" hidden></p>
+
+  <form id="acceso" novalidate>
+    <div class="campo">
+      <label for="pin">Tu PIN de 4 números</label>
+      <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+    </div>
+    <button class="principal">Entrar</button>
+  </form>
+
+  <div id="app" hidden>
+    <nav><button type="button" id="irRendir">Rendir gasto</button><button type="button" id="irLista">Mis gastos</button></nav>
+
+    <form id="formulario" novalidate>
+      <p id="corrigiendo" class="mensaje" hidden></p>
+      <div class="campo">
+        <div id="zonaFoto">
+          <label class="foto"><span id="textoFoto">Toma o elige la foto del documento</span>
+            <input id="archivo" type="file" accept="image/*,application/pdf" multiple></label>
+          <div id="vistas"></div>
+          <p class="ayuda" id="ayudaFoto">Que se lean el monto, la fecha y el número. También puedes subir un PDF.</p>
+        </div>
+        <label class="marca"><input type="checkbox" id="sinDocumento">No tengo el documento</label>
+      </div>
+      <div class="campo" id="campoMotivo" hidden>
+        <label for="motivo">¿Por qué no lo tienes?</label>
+        <textarea id="motivo" maxlength="300"></textarea>
+        <p class="ayuda">Contabilidad debe autorizar los gastos sin documento.</p>
+      </div>
+      <div class="campo"><label for="monto">Monto total</label><input id="monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+      <div class="campo"><label for="fecha">Fecha del gasto</label><input id="fecha" type="date"></div>
+      <div id="datosDocumento">
+        <fieldset class="campo"><legend>Documento</legend><div class="opciones" id="documentos"></div></fieldset>
+        <div class="campo"><label for="numero" id="etiquetaNumero">Número del documento</label><input id="numero" maxlength="30" autocomplete="off"></div>
+        <div class="campo" id="campoRut" hidden>
+          <label for="rut">RUT del proveedor</label><input id="rut" placeholder="76123456-7" maxlength="12" autocomplete="off">
+          <p class="ayuda">La factura debe estar a nombre de la empresa.</p>
+        </div>
+      </div>
+      <div class="campo"><label for="tipo">Tipo de gasto</label><select id="tipo"></select></div>
+      <div class="campo"><label for="empresa">Empresa</label><select id="empresa"></select></div>
+      <div class="campo"><label for="descripcion">Descripción breve</label><textarea id="descripcion" maxlength="300" placeholder="Ej.: almuerzo en visita a terreno, 2 personas"></textarea></div>
+      <button class="principal" id="enviar">Enviar gasto</button>
+    </form>
+
+    <section id="lista" hidden></section>
+  </div>
+</main>
+<script>
+const servicio = 'https://script.google.com/macros/s/AKfycbxmfn9VHPuo4hTL5IX1rXRdyMSWVW6ljAcavcP300HYolOxFIZ4UpzhVScrAc80wmaMuQ/exec';
+const token = (location.hash.match(/^#r=([a-f0-9-]{36})$/) || [])[1] || '';
+const $ = id => document.getElementById(id);
+const pesos = n => '$' + Math.abs(n).toLocaleString('es-CL');
+let sesion = '';
+let datos = null;
+let archivos = [];
+let corrige = '';
+let envio = '';
+let procesando = 0;
+let vistaActual = 'formulario';
+
+async function llamar(funcion, ...argumentos) {
+  let r;
+  try {
+    const respuesta = await fetch(servicio, { method: 'POST', credentials: 'omit', body: JSON.stringify({ funcion, argumentos }) });
+    r = await respuesta.json();
+  } catch (error) {
+    throw new Error('No se pudo conectar. Revisa tu señal e intenta de nuevo; no perderás lo escrito.');
+  }
+  if (r.ok) return r.valor;
+  if (r.codigo === 'SESION') { sesion = ''; $('app').hidden = true; $('acceso').hidden = false; $('pin').value = ''; }
+  throw new Error(r.mensaje);
+}
+
+function avisar(texto, error) {
+  const m = $('mensaje');
+  m.textContent = texto;
+  m.className = 'mensaje' + (error ? ' error' : '');
+  m.hidden = !texto;
+  if (texto) { window.scrollTo(0, 0); m.focus({ preventScroll: true }); }
+}
+
+function crear(etiqueta, propiedades, ...hijos) {
+  const e = Object.assign(document.createElement(etiqueta), propiedades);
+  e.append(...hijos);
+  return e;
+}
+
+function nuevoEnvio() {
+  envio = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+function hoy() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+function recordar(valor) {
+  try {
+    if (valor === undefined) return localStorage.getItem('empresa') || '';
+    localStorage.setItem('empresa', valor);
+  } catch (e) {}
+  return valor || '';
+}
+
+function documentoElegido() {
+  const e = document.querySelector('input[name=documento]:checked');
+  return e ? e.value : '';
+}
+
+function ajustar() {
+  const sin = $('sinDocumento').checked;
+  $('zonaFoto').hidden = sin;
+  $('campoMotivo').hidden = !sin;
+  $('datosDocumento').hidden = sin;
+  $('campoRut').hidden = documentoElegido() !== 'Factura';
+  $('etiquetaNumero').textContent = documentoElegido() === 'Otro comprobante' ? 'Número del documento (si tiene)' : 'Número del documento';
+}
+
+function mostrarVistas() {
+  $('vistas').replaceChildren(...archivos.map((a, i) => {
+    const quitar = crear('button', { type: 'button', textContent: 'Quitar' });
+    quitar.setAttribute('aria-label', 'Quitar archivo ' + (i + 1));
+    quitar.onclick = () => { archivos.splice(i, 1); mostrarVistas(); };
+    return crear('div', { className: 'vista' }, a.imagen ? crear('img', { src: a.imagen, alt: 'Documento ' + (i + 1) }) : crear('span', { textContent: 'PDF' }), quitar);
+  }));
+  $('textoFoto').textContent = archivos.length ? 'Agregar otra página' : 'Toma o elige la foto del documento';
+}
+
+function leerArchivo(archivo) {
+  return new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onload = () => resolver(lector.result);
+    lector.onerror = () => rechazar(new Error('No se pudo leer el archivo.'));
+    lector.readAsDataURL(archivo);
+  });
+}
+
+async function preparar(archivo) {
+  if (archivo.type === 'application/pdf') {
+    if (archivo.size > 8000000) throw new Error('El PDF pesa más de 8 MB. Sube una foto en su lugar.');
+    return { base64: (await leerArchivo(archivo)).split(',')[1], imagen: '' };
+  }
+  const direccion = URL.createObjectURL(archivo);
+  try {
+    const imagen = new Image();
+    await new Promise((resolver, rechazar) => {
+      imagen.onload = resolver;
+      imagen.onerror = () => rechazar(new Error('No se pudo abrir la foto. Prueba tomándola de nuevo.'));
+      imagen.src = direccion;
+    });
+    const escala = Math.min(1, 2000 / Math.max(imagen.naturalWidth, imagen.naturalHeight));
+    const lienzo = crear('canvas', { width: Math.round(imagen.naturalWidth * escala), height: Math.round(imagen.naturalHeight * escala) });
+    const contexto = lienzo.getContext('2d');
+    contexto.fillStyle = '#fff';
+    contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+    contexto.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
+    const resultado = lienzo.toDataURL('image/jpeg', 0.82);
+    return { base64: resultado.split(',')[1], imagen: resultado };
+  } finally {
+    URL.revokeObjectURL(direccion);
+  }
+}
+
+function limpiar() {
+  $('formulario').reset();
+  archivos = [];
+  corrige = '';
+  $('fecha').value = hoy();
+  $('fecha').max = hoy();
+  $('empresa').value = recordar();
+  if ($('empresa').selectedIndex < 0) $('empresa').value = '';
+  $('corrigiendo').hidden = true;
+  $('enviar').textContent = 'Enviar gasto';
+  nuevoEnvio();
+  mostrarVistas();
+  ajustar();
+}
+
+function ver(vista) {
+  vistaActual = vista;
+  $('formulario').hidden = vista !== 'formulario';
+  $('lista').hidden = vista !== 'lista';
+  $('irRendir').setAttribute('aria-current', vista === 'formulario');
+  $('irLista').setAttribute('aria-current', vista === 'lista');
+}
+
+function pintar(nuevos) {
+  const primera = !datos;
+  datos = nuevos;
+  $('titulo').textContent = 'Hola, ' + datos.nombre.split(' ')[0];
+  $('saldo').hidden = false;
+  $('saldo').textContent = datos.saldo > 0 ? 'Te falta rendir ' + pesos(datos.saldo) : datos.saldo < 0 ? 'Tienes ' + pesos(datos.saldo) + ' por cobrar' : 'No tienes saldo pendiente';
+  if (primera) {
+    $('tipo').replaceChildren(new Option('Elige una opción', ''), ...datos.tipos.map(t => new Option(t, t)));
+    $('empresa').replaceChildren(new Option('Elige una opción', ''), ...datos.empresas.map(e => new Option(e.nombre, e.codigo)));
+    $('documentos').replaceChildren(...datos.documentos.map(d =>
+      crear('label', {}, crear('input', { type: 'radio', name: 'documento', value: d, onchange: ajustar }), crear('span', { textContent: d }))));
+    limpiar();
+  }
+  const nombres = Object.fromEntries(datos.empresas.map(e => [e.codigo, e.nombre]));
+  $('lista').replaceChildren(...(datos.gastos.length ? datos.gastos.map(g => {
+    const caja = crear('article', { className: 'gasto' },
+      crear('div', { className: 'linea' }, crear('span', { textContent: g.tipo }), crear('span', { textContent: pesos(g.monto) })),
+      crear('p', { textContent: g.descripcion }),
+      crear('p', { className: 'ayuda', textContent: g.fecha.split('-').reverse().join('-') + ', ' + (nombres[g.empresa] || g.empresa) + ', ' + g.id }),
+      crear('p', { className: 'estado ' + g.estado, textContent: g.estado === 'Pendiente' ? 'En revisión' : g.estado }));
+    if (g.comentario && g.estado !== 'Pendiente') caja.append(crear('p', { textContent: g.comentario }));
+    if (g.estado === 'Observado') caja.append(crear('button', { type: 'button', textContent: 'Corregir', onclick: () => corregir(g) }));
+    return caja;
+  }) : [crear('p', { textContent: 'Todavía no has rendido gastos.' })]));
+}
+
+function corregir(g) {
+  limpiar();
+  avisar('');
+  corrige = g.id;
+  $('corrigiendo').textContent = 'Corrige ' + g.id + ': ' + g.comentario + (g.tieneRespaldo ? ' La foto anterior se mantiene si no subes otra.' : '');
+  $('corrigiendo').hidden = false;
+  $('monto').value = pesos(g.monto);
+  $('fecha').value = g.fecha;
+  $('tipo').value = g.tipo;
+  $('empresa').value = g.empresa;
+  $('descripcion').value = g.descripcion;
+  $('numero').value = g.numero;
+  $('rut').value = g.rut;
+  $('motivo').value = g.motivo;
+  $('sinDocumento').checked = g.documento === 'Sin documento';
+  document.querySelectorAll('input[name=documento]').forEach(e => { e.checked = e.value === g.documento; });
+  $('enviar').textContent = 'Enviar corrección';
+  ajustar();
+  ver('formulario');
+  window.scrollTo(0, 0);
+}
+
+$('archivo').onchange = async evento => {
+  const elegidos = Array.from(evento.target.files);
+  evento.target.value = '';
+  avisar('');
+  if (archivos.length + elegidos.length > 3) return avisar('Puedes adjuntar hasta 3 archivos.', true);
+  procesando++;
+  try {
+    for (const archivo of elegidos) archivos.push(await preparar(archivo));
+  } catch (error) {
+    avisar(error.message, true);
+  } finally {
+    procesando--;
+    mostrarVistas();
+  }
+};
+
+$('monto').oninput = () => {
+  const numero = $('monto').value.replace(/\D/g, '').slice(0, 9);
+  $('monto').value = numero ? pesos(Number(numero)) : '';
+};
+$('sinDocumento').onchange = ajustar;
+$('irRendir').onclick = () => { avisar(''); if (corrige) limpiar(); ver('formulario'); };
+$('irLista').onclick = async () => {
+  avisar('');
+  ver('lista');
+  try { pintar(await llamar('misDatos', sesion)); } catch (error) { avisar(error.message, true); }
+};
+
+$('acceso').onsubmit = async evento => {
+  evento.preventDefault();
+  if (!token) return avisar('Abre el enlace personal que te entregó contabilidad.', true);
+  if (!/^\d{4}$/.test($('pin').value)) return avisar('Escribe los 4 números de tu PIN.', true);
+  const boton = evento.target.querySelector('button');
+  boton.disabled = true;
+  boton.textContent = 'Entrando…';
+  try {
+    const r = await llamar('ingresar', token, $('pin').value);
+    sesion = r.sesion;
+    avisar('');
+    pintar(r.datos);
+    $('acceso').hidden = true;
+    $('app').hidden = false;
+    ver(vistaActual);
+  } catch (error) {
+    $('pin').value = '';
+    avisar(error.message, true);
+  } finally {
+    boton.disabled = false;
+    boton.textContent = 'Entrar';
+  }
+};
+
+$('formulario').onsubmit = async evento => {
+  evento.preventDefault();
+  if (procesando) return avisar('La foto aún se está preparando. Espera un momento.', true);
+  const sin = $('sinDocumento').checked;
+  const observado = corrige && datos.gastos.find(g => g.id === corrige);
+  const gasto = {
+    envio, corrige, sinDocumento: sin, motivo: $('motivo').value.trim(), archivos: sin ? [] : archivos.map(a => a.base64),
+    monto: Number($('monto').value.replace(/\D/g, '')), fecha: $('fecha').value, documento: sin ? '' : documentoElegido(),
+    numero: $('numero').value.trim(), rut: $('rut').value.trim(), tipo: $('tipo').value, empresa: $('empresa').value, descripcion: $('descripcion').value.trim()
+  };
+  const faltan = [];
+  if (!sin && !archivos.length && !(observado && observado.tieneRespaldo)) faltan.push('la foto');
+  if (sin && gasto.motivo.length < 10) faltan.push('por qué no tienes el documento');
+  if (!gasto.monto) faltan.push('el monto');
+  if (!gasto.fecha) faltan.push('la fecha');
+  if (!sin && !gasto.documento) faltan.push('el tipo de documento');
+  if (!sin && gasto.documento !== 'Otro comprobante' && !gasto.numero) faltan.push('el número del documento');
+  if (!sin && gasto.documento === 'Factura' && !gasto.rut) faltan.push('el RUT del proveedor');
+  if (!gasto.tipo) faltan.push('el tipo de gasto');
+  if (!gasto.empresa) faltan.push('la empresa');
+  if (gasto.descripcion.length < 5) faltan.push('la descripción');
+  if (faltan.length) return avisar('Falta completar: ' + faltan.join(', ') + '.', true);
+
+  $('enviar').disabled = true;
+  $('enviar').textContent = 'Enviando…';
+  try {
+    const r = await llamar('enviarGasto', sesion, gasto);
+    recordar(gasto.empresa);
+    pintar(r.datos);
+    limpiar();
+    ver('lista');
+    avisar('Gasto enviado con el número ' + r.id + '. Quedó en revisión.');
+  } catch (error) {
+    avisar(error.message, true);
+  } finally {
+    $('enviar').disabled = false;
+    $('enviar').textContent = corrige ? 'Enviar corrección' : 'Enviar gasto';
+  }
+};
+
+window.addEventListener('hashchange', () => location.reload());
+if (!token) avisar('Abre el enlace personal que te entregó contabilidad.', true);
+</script>
+</body>
+</html>
