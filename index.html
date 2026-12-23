@@ -370,7 +370,8 @@ async function leerFoto(base64) {
     const e = $(casillas[campo]);
     const duda = r.dudosos.includes(campo);
     e.classList.add('leido');
-    e.after(crear('p', { className: 'leido-nota' + (duda ? ' duda' : ''), textContent: duda ? 'Leído de la foto, sin certeza. Compáralo con la boleta.' : 'Leído de la foto.' }));
+    const propina = campo === 'monto' && r.propina ? ' No incluye la propina de ' + pesos(r.propina) + '.' : '';
+    e.after(crear('p', { className: 'leido-nota' + (duda ? ' duda' : ''), textContent: (duda ? 'Leído de la foto, sin certeza. Compáralo con la boleta.' : 'Leído de la foto.') + propina }));
   });
   $('revision').hidden = !leidos.size;
   $('revisado').checked = false;
