@@ -6,13 +6,19 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>Rendición de gastos</title>
+<meta name="theme-color" content="#17463c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rendiciones">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" href="icono-192.png">
 <style>
 :root{--verde:#17463c;--claro:#e4eeea;--fondo:#f3f5f4;--tinta:#1b2421;--gris:#5b6763;--linea:#c9d2ce;--rojo:#a3271c;--ambar:#805300}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px 16px 48px}
-header{background:var(--verde);color:#fff;padding:18px 16px 14px}
+header{background:var(--verde);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 14px}
 header div{max-width:488px;margin:0 auto}
 h1{font-size:1.25rem;margin:0}
 h2{font-size:1.15rem;margin:0 0 4px}
@@ -54,6 +60,9 @@ textarea{min-height:84px;resize:vertical}
 .estado{font-weight:700;color:var(--gris)}
 .estado.Aprobado{color:var(--verde)}.estado.Observado{color:var(--ambar)}.estado.Rechazado{color:var(--rojo)}
 .gasto button{width:100%;margin-top:10px;color:var(--verde);border-color:var(--verde)}
+#instalar{margin-top:28px;padding-top:20px;border-top:1px solid var(--linea)}
+#instalar button{width:100%;color:var(--verde);border-color:var(--verde)}
+#instalar p{margin:12px 0 0}
 #pin{font-size:1.6rem;letter-spacing:.4em;text-align:center}
 </style>
 </head>
@@ -63,11 +72,20 @@ textarea{min-height:84px;resize:vertical}
   <p id="mensaje" class="mensaje" role="status" tabindex="-1" hidden></p>
 
   <form id="acceso" novalidate>
+    <div class="campo" id="campoEnlace" hidden>
+      <label for="enlace">Tu enlace personal</label>
+      <input id="enlace" type="url" autocomplete="off" placeholder="Pega aquí el enlace completo">
+      <p class="ayuda">Es el que te entregó contabilidad. Solo lo pegas una vez en este celular.</p>
+    </div>
     <div class="campo">
       <label for="pin">Tu PIN de 4 números</label>
       <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
     </div>
     <button class="principal">Entrar</button>
+    <div id="instalar" hidden>
+      <button type="button" id="botonInstalar">Instalar en este celular</button>
+      <p id="pasos" hidden></p>
+    </div>
   </form>
 
   <div id="app" hidden>
@@ -110,7 +128,8 @@ textarea{min-height:84px;resize:vertical}
 </main>
 <script>
 const servicio = 'https://script.google.com/macros/s/AKfycbxmfn9VHPuo4hTL5IX1rXRdyMSWVW6ljAcavcP300HYolOxFIZ4UpzhVScrAc80wmaMuQ/exec';
-const token = (location.hash.match(/^#r=([a-f0-9-]{36})$/) || [])[1] || '';
+const leerToken = texto => (String(texto).match(/#r=([a-f0-9-]{36})\s*$/) || [])[1] || '';
+let token = leerToken(location.hash);
 const $ = id => document.getElementById(id);
 const pesos = n => '$' + Math.abs(n).toLocaleString('es-CL');
 let sesion = '';
@@ -157,10 +176,10 @@ function hoy() {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
-function recordar(valor) {
+function recordar(valor, clave = 'empresa') {
   try {
-    if (valor === undefined) return localStorage.getItem('empresa') || '';
-    localStorage.setItem('empresa', valor);
+    if (valor === undefined) return localStorage.getItem(clave) || '';
+    localStorage.setItem(clave, valor);
   } catch (e) {}
   return valor || '';
 }
@@ -325,7 +344,12 @@ $('irLista').onclick = async () => {
 
 $('acceso').onsubmit = async evento => {
   evento.preventDefault();
-  if (!token) return avisar('Abre el enlace personal que te entregó contabilidad.', true);
+  if (!token) {
+    token = leerToken($('enlace').value.trim());
+    if (!token) return avisar('Pega el enlace completo que te entregó contabilidad.', true);
+    recordar(token, 'acceso');
+    $('campoEnlace').hidden = true;
+  }
   if (!/^\d{4}$/.test($('pin').value)) return avisar('Escribe los 4 números de tu PIN.', true);
   const boton = evento.target.querySelector('button');
   boton.disabled = true;
@@ -387,8 +411,32 @@ $('formulario').onsubmit = async evento => {
   }
 };
 
+const esApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let instalador = null;
+
+if (!esApple) document.head.append(crear('link', { rel: 'manifest', href: 'manifest.webmanifest' }));
+if (token) recordar(token, 'acceso');
+else token = recordar(undefined, 'acceso');
+$('campoEnlace').hidden = Boolean(token);
+$('instalar').hidden = instalada || !token;
+
+window.addEventListener('beforeinstallprompt', evento => { evento.preventDefault(); instalador = evento; });
+window.addEventListener('appinstalled', () => { $('instalar').hidden = true; });
 window.addEventListener('hashchange', () => location.reload());
-if (!token) avisar('Abre el enlace personal que te entregó contabilidad.', true);
+$('botonInstalar').onclick = async () => {
+  if (instalador) {
+    const aviso = instalador;
+    instalador = null;
+    await aviso.prompt();
+    return;
+  }
+  if (esApple && !location.hash) history.replaceState(null, '', '#r=' + token);
+  $('pasos').textContent = esApple
+    ? 'Con esta página abierta en Safari, toca Compartir (el cuadrado con una flecha), elige "Agregar a inicio" y confirma con "Agregar".'
+    : 'Con esta página abierta en Chrome, toca el menú de tres puntos, elige "Agregar a la pantalla principal" y luego "Instalar".';
+  $('pasos').hidden = false;
+};
 </script>
 </body>
 </html>
