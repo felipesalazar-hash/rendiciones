@@ -13,33 +13,34 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" href="icono-192.png">
 <style>
-:root{--verde:#17463c;--claro:#e4eeea;--fondo:#f3f5f4;--tinta:#1b2421;--gris:#5b6763;--linea:#c9d2ce;--rojo:#a3271c;--ambar:#805300}
+:root{--verde:#17463c;--claro:#e4eeea;--fondo:#f3f5f4;--tinta:#1b2421;--gris:#46524d;--linea:#c9d2ce;--rojo:#a3271c;--ambar:#805300}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:18px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px 16px 48px}
 header{background:var(--verde);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 14px}
 header div{max-width:488px;margin:0 auto}
 h1{font-size:1.25rem;margin:0}
 h2{font-size:1.15rem;margin:0 0 4px}
-#saldo{margin:4px 0 0;opacity:.92}
+#saldo p{margin:4px 0 0}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
 button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:48px;border-radius:10px;border:1px solid var(--linea);background:#fff;font-weight:600;cursor:pointer}
+button{min-height:54px;border-radius:10px;border:1px solid var(--linea);background:#fff;font-weight:600;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.foto:focus-within{outline:3px solid #5da693;outline-offset:2px}
 nav button[aria-current=true]{background:var(--claro);border-color:var(--verde);color:var(--verde)}
-.principal{width:100%;background:var(--verde);border-color:var(--verde);color:#fff;min-height:54px;font-size:1.05rem}
+.principal{width:100%;background:var(--verde);border-color:var(--verde);color:#fff;min-height:62px;font-size:1.12rem}
 .principal:disabled{opacity:.6}
 label,legend{display:block;font-weight:600;margin:0 0 6px;padding:0}
 .campo{margin:0 0 18px;border:0;padding:0;min-width:0}
-input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8d9a95;border-radius:10px;background:#fff}
+input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;min-height:54px;padding:10px 12px;border:1px solid #6f7d77;border-radius:10px;background:#fff}
 textarea{min-height:84px;resize:vertical}
-#monto{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+#monto,#dMonto{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
 .ayuda{color:var(--gris);font-size:.92rem;margin:6px 0 0}
-.foto{display:flex;align-items:center;justify-content:center;text-align:center;min-height:132px;border:2px dashed var(--verde);border-radius:14px;background:var(--claro);color:var(--verde);font-size:1.1rem;cursor:pointer;position:relative;padding:16px}
+.foto{margin:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:132px;border:2px dashed var(--verde);border-radius:14px;background:var(--claro);color:var(--verde);font-size:1.1rem;cursor:pointer;position:relative;padding:16px}
+.foto.segunda{min-height:54px;margin-top:10px;border:1px solid var(--verde);border-radius:10px;background:#fff;font-size:1rem;padding:8px}
 .foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-#vistas{display:flex;gap:10px;flex-wrap:wrap}
-#vistas:not(:empty){margin-top:12px}
+.vistas{display:flex;gap:10px;flex-wrap:wrap}
+.vistas:not(:empty){margin-top:12px}
 .vista{width:100px}
 .vista img,.vista span{display:flex;align-items:center;justify-content:center;width:100px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--linea);background:#fff;font-weight:700}
 .vista button{width:100%;min-height:44px;margin-top:4px;font-size:.9rem}
@@ -48,7 +49,7 @@ textarea{min-height:84px;resize:vertical}
 .opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .opciones label{position:relative;margin:0;font-weight:500}
 .opciones input{position:absolute;opacity:0;inset:0}
-.opciones span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px;border:1px solid #8d9a95;border-radius:10px;background:#fff}
+.opciones span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;padding:6px;line-height:1.2;border:1px solid #6f7d77;border-radius:10px;background:#fff}
 .opciones input:checked+span{background:var(--verde);border-color:var(--verde);color:#fff}
 .opciones input:focus-visible+span{outline:3px solid #5da693;outline-offset:2px}
 .mensaje{border-radius:10px;padding:12px 14px;margin:0 0 16px;background:var(--claro);color:var(--verde);font-weight:600}
@@ -57,27 +58,31 @@ textarea{min-height:84px;resize:vertical}
 .linea{display:flex;justify-content:space-between;gap:12px;font-weight:700}
 .linea span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .gasto p{margin:4px 0 0}
-.estado{font-weight:700;color:var(--gris)}
+.estado{font-weight:700;color:var(--gris)}.estado.Revisar,.estado.Enviar{color:var(--ambar)}
+.gasto.local{border:2px dashed var(--ambar)}
+.gasto.local .cuerpo{display:flex;gap:12px}
+.gasto.local img{width:64px;height:80px;object-fit:cover;border-radius:6px;flex:none}
+#cinta{border-radius:10px;padding:12px 14px;margin:0 0 16px;background:#fdf1da;color:var(--ambar);font-weight:600}
+#cinta button{width:100%;margin-top:10px;border-color:var(--ambar)}
+#extra summary{min-height:48px;display:flex;align-items:center;color:var(--verde);font-weight:600;cursor:pointer}
+#extra summary::before{content:'+';font-size:1.5rem;margin-right:10px}
+#extra[open] summary::before{content:'–'}
+#salir{width:100%;margin-top:18px;font-weight:400}
 .estado.Aprobado{color:var(--verde)}.estado.Observado{color:var(--ambar)}.estado.Rechazado{color:var(--rojo)}
 .gasto button{width:100%;margin-top:10px;color:var(--verde);border-color:var(--verde)}
 #instalar{margin-top:28px;padding-top:20px;border-top:1px solid var(--linea)}
 #instalar button{width:100%;color:var(--verde);border-color:var(--verde)}
 #instalar p{margin:12px 0 0}
-input.leido:not([type=radio]),select.leido{border:2px solid var(--verde);background:var(--claro)}
-.leido-nota{color:var(--verde);font-size:.92rem;font-weight:600;margin:6px 0 0}
-.leido-nota.duda{color:var(--ambar)}
-#lectura{margin-top:12px;font-weight:600;color:var(--verde)}
-#borrosa{background:#fdf1da;color:var(--ambar);border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:600}
-#revision{margin:0 0 12px}
+.borrosa{background:#fdf1da;color:var(--ambar);border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:600}
 #pin,#pinNuevo,#pinRepetido{font-size:1.6rem;letter-spacing:.4em;text-align:center}
 </style>
 </head>
 <body>
-<header><div><h1 id="titulo">Rendición de gastos</h1><p id="saldo" hidden></p></div></header>
+<header><div><h1 id="titulo">Rendición de gastos</h1><div id="saldo" hidden></div></div></header>
 <main>
   <p id="mensaje" class="mensaje" role="status" tabindex="-1" hidden></p>
 
-  <form id="acceso" novalidate>
+  <form id="acceso" novalidate hidden>
     <div class="campo" id="campoEnlace" hidden>
       <label for="enlace">Tu enlace personal</label>
       <input id="enlace" type="url" autocomplete="off" placeholder="Pega aquí el enlace completo">
@@ -88,10 +93,6 @@ input.leido:not([type=radio]),select.leido{border:2px solid var(--verde);backgro
       <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
     </div>
     <button class="principal">Entrar</button>
-    <div id="instalar" hidden>
-      <button type="button" id="botonInstalar">Instalar en este celular</button>
-      <p id="pasos" hidden></p>
-    </div>
   </form>
 
   <form id="crearPin" novalidate hidden>
@@ -111,74 +112,106 @@ input.leido:not([type=radio]),select.leido{border:2px solid var(--verde);backgro
 
   <div id="app" hidden>
     <nav><button type="button" id="irRendir">Rendir gasto</button><button type="button" id="irLista">Mis gastos</button></nav>
+    <div id="cinta" role="status" hidden><span id="textoCinta"></span><button type="button" id="enviarAhora">Enviar ahora</button></div>
 
-    <form id="formulario" novalidate>
-      <p id="corrigiendo" class="mensaje" hidden></p>
+    <form id="rapido" novalidate>
       <div class="campo">
-        <div id="zonaFoto">
-          <label class="foto"><span id="textoFoto">Toma o elige la foto del documento</span>
-            <input id="archivo" type="file" accept="image/*,application/pdf" multiple></label>
-          <div id="vistas"></div>
-          <p id="borrosa" role="status" hidden>La foto salió borrosa. Quítala y tómala de nuevo, con buena luz y sin mover el celular.</p>
-          <p id="lectura" role="status" hidden></p>
-          <p class="ayuda" id="ayudaFoto">Encuadra la boleta completa, de arriba a abajo, y espera a que enfoque. También puedes subir un PDF.</p>
-        </div>
+        <div id="fotos"></div>
         <label class="marca"><input type="checkbox" id="sinDocumento">No tengo el documento</label>
       </div>
+      <fieldset class="campo"><legend>¿Qué pagaste?</legend><div class="opciones" id="tipos"></div></fieldset>
+      <div class="campo"><label for="empresa">Empresa</label><select id="empresa"></select></div>
       <div class="campo" id="campoMotivo" hidden>
-        <label for="motivo">¿Por qué no lo tienes?</label>
+        <label for="motivo">¿Por qué no tienes el documento?</label>
         <textarea id="motivo" maxlength="300"></textarea>
         <p class="ayuda">Contabilidad debe autorizar los gastos sin documento.</p>
       </div>
-      <div class="campo"><label for="monto">Monto total</label><input id="monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
-      <div class="campo"><label for="fecha">Fecha del gasto</label><input id="fecha" type="date"></div>
+      <details class="campo" id="extra">
+        <summary id="tituloExtra">Agregar monto o detalle (opcional)</summary>
+        <div class="campo"><label for="monto">Monto total pagado, con propina</label><input id="monto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+        <div class="campo" id="campoFecha" hidden><label for="fecha">Fecha del gasto</label><input id="fecha" type="date"></div>
+        <div class="campo"><label for="descripcion">Detalle</label><textarea id="descripcion" maxlength="300" placeholder="Ej.: almuerzo en terreno, 2 personas"></textarea></div>
+      </details>
+      <button class="principal" id="guardar">Guardar gasto</button>
+      <p class="ayuda">Los demás datos se leen de la foto. Funciona aunque no tengas señal.</p>
+    </form>
+
+    <form id="detalle" novalidate hidden>
+      <h2 id="tituloDetalle"></h2>
+      <p id="observacion" class="mensaje" hidden></p>
+      <div class="campo" id="dZonaFoto">
+        <div id="dFotos"></div>
+        <p class="ayuda">La foto anterior se mantiene si no subes otra.</p>
+      </div>
+      <label class="marca campo" id="dMarca"><input type="checkbox" id="dSinDocumento">No tengo el documento</label>
+      <div class="campo"><label for="dMonto">Monto total pagado, con propina</label><input id="dMonto" inputmode="numeric" placeholder="$0" autocomplete="off"></div>
+      <div class="campo"><label for="dFecha">Fecha del gasto</label><input id="dFecha" type="date"></div>
       <div id="datosDocumento">
         <fieldset class="campo"><legend>Documento</legend><div class="opciones" id="documentos"></div></fieldset>
         <div class="campo"><label for="numero" id="etiquetaNumero">Número del documento</label><input id="numero" maxlength="30" autocomplete="off"></div>
-        <div class="campo" id="campoRut" hidden>
-          <label for="rut">RUT del proveedor</label><input id="rut" placeholder="76123456-7" maxlength="12" autocomplete="off">
-          <p class="ayuda">La factura debe estar a nombre de la empresa.</p>
-        </div>
+        <div class="campo"><label for="rut" id="etiquetaRut">RUT del proveedor</label><input id="rut" placeholder="76123456-7" maxlength="12" autocomplete="off"></div>
       </div>
-      <div class="campo"><label for="tipo">Tipo de gasto</label><select id="tipo"></select></div>
-      <div class="campo"><label for="empresa">Empresa</label><select id="empresa"></select></div>
-      <div class="campo"><label for="descripcion">Descripción breve</label><textarea id="descripcion" maxlength="300" placeholder="Ej.: almuerzo en visita a terreno, 2 personas"></textarea></div>
-      <label class="marca" id="revision" hidden><input type="checkbox" id="revisado">Revisé los datos leídos de la foto</label>
-      <button class="principal" id="enviar">Enviar gasto</button>
+      <div class="campo" id="dCampoMotivo" hidden><label for="dMotivo">¿Por qué no tienes el documento?</label><textarea id="dMotivo" maxlength="300"></textarea></div>
+      <div class="campo"><label for="dTipo">Tipo de gasto</label><select id="dTipo"></select></div>
+      <div class="campo"><label for="dEmpresa">Empresa</label><select id="dEmpresa"></select></div>
+      <div class="campo"><label for="dDescripcion" id="etiquetaDescripcion">Detalle (opcional)</label><textarea id="dDescripcion" maxlength="300"></textarea></div>
+      <button class="principal" id="guardarDetalle">Guardar datos</button>
+      <button type="button" id="volver" style="width:100%;margin-top:10px">Volver sin cambiar</button>
     </form>
 
-    <section id="lista" hidden></section>
+    <section id="lista" hidden><div id="gastos"></div><button type="button" id="salir">Cerrar sesión en este celular</button></section>
+  </div>
+  <div id="instalar" hidden>
+    <button type="button" id="botonInstalar">Instalar en este celular</button>
+    <p id="pasos" hidden></p>
   </div>
 </main>
 <script>
 const servicio = 'https://script.google.com/macros/s/AKfycbxmfn9VHPuo4hTL5IX1rXRdyMSWVW6ljAcavcP300HYolOxFIZ4UpzhVScrAc80wmaMuQ/exec';
+const ESPERA_MAXIMA = 120000;
+const GUARDADO = 'Gasto guardado en este celular.';
 const leerToken = texto => (String(texto).match(/#r=([a-f0-9-]{36})\s*$/) || [])[1] || '';
 let token = leerToken(location.hash);
 const $ = id => document.getElementById(id);
 const pesos = n => '$' + Math.abs(n).toLocaleString('es-CL');
+const dia = f => f.split('-').reverse().join('-');
 let sesion = '';
 let datos = null;
-let archivos = [];
-let corrige = '';
-let envio = '';
-let procesando = 0;
-let vistaActual = 'formulario';
-let lectura = '';
-let turnoLectura = 0;
-const tocados = new Set();
-const leidos = new Set();
+let cola = [];
+let enviando = '';
+let editando = null;
+let vistaActual = 'rapido';
+let sinSenal = false;
+let conFalla = false;
+let listasPintadas = '';
+let relojBorrador = 0;
 
 async function llamar(funcion, ...argumentos) {
   let r;
+  const control = new AbortController();
+  const reloj = setTimeout(() => control.abort(), ESPERA_MAXIMA);
   try {
-    const respuesta = await fetch(servicio, { method: 'POST', credentials: 'omit', body: JSON.stringify({ funcion, argumentos }) });
+    const respuesta = await fetch(servicio, { method: 'POST', credentials: 'omit', signal: control.signal, body: JSON.stringify({ funcion, argumentos }) });
     r = await respuesta.json();
   } catch (error) {
-    throw new Error('No se pudo conectar. Revisa tu señal e intenta de nuevo; no perderás lo escrito.');
+    sinSenal = true;
+    throw Object.assign(new Error('No hay señal suficiente. Intenta de nuevo cuando mejore.'), { codigo: 'RED' });
+  } finally {
+    clearTimeout(reloj);
   }
+  sinSenal = false;
   if (r.ok) return r.valor;
-  if (r.codigo === 'SESION') { sesion = ''; $('app').hidden = true; $('crearPin').hidden = true; $('acceso').hidden = false; $('pin').value = ''; }
-  throw new Error(r.mensaje);
+  if (r.codigo === 'SESION') cerrarSesion();
+  throw Object.assign(new Error(r.mensaje), { codigo: r.codigo });
+}
+
+function cerrarSesion() {
+  sesion = '';
+  recordar('', 'sesion');
+  $('app').hidden = true;
+  $('crearPin').hidden = true;
+  $('acceso').hidden = false;
+  $('pin').value = '';
 }
 
 function avisar(texto, error) {
@@ -196,7 +229,7 @@ function crear(etiqueta, propiedades, ...hijos) {
 }
 
 function nuevoEnvio() {
-  envio = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + '-' + Math.random().toString(36).slice(2, 8);
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + '-' + Math.random().toString(36).slice(2, 8);
 }
 
 function hoy() {
@@ -212,30 +245,111 @@ function recordar(valor, clave = 'empresa') {
   return valor || '';
 }
 
-function documentoElegido() {
-  const e = document.querySelector('input[name=documento]:checked');
+function elegido(nombre) {
+  const e = document.querySelector('input[name=' + nombre + ']:checked');
   return e ? e.value : '';
 }
 
-function ajustar() {
-  const sin = $('sinDocumento').checked;
-  $('zonaFoto').hidden = sin;
-  $('campoMotivo').hidden = !sin;
-  $('datosDocumento').hidden = sin;
-  $('revision').hidden = sin || !leidos.size;
-  $('campoRut').hidden = documentoElegido() !== 'Factura';
-  $('etiquetaNumero').textContent = documentoElegido() === 'Otro comprobante' ? 'Número del documento (si tiene)' : 'Número del documento';
+function marcar(nombre, valor) {
+  document.querySelectorAll('input[name=' + nombre + ']').forEach(e => { e.checked = e.value === valor; });
 }
 
-function mostrarVistas() {
-  $('vistas').replaceChildren(...archivos.map((a, i) => {
-    const quitar = crear('button', { type: 'button', textContent: 'Quitar' });
-    quitar.setAttribute('aria-label', 'Quitar archivo ' + (i + 1));
-    quitar.onclick = () => { archivos.splice(i, 1); if (!i) olvidarLectura(); mostrarVistas(); };
-    return crear('div', { className: 'vista' }, a.imagen ? crear('img', { src: a.imagen, alt: 'Documento ' + (i + 1) }) : crear('span', { textContent: 'PDF' }), quitar);
-  }));
-  $('borrosa').hidden = !archivos.some(a => a.borrosa);
-  $('textoFoto').textContent = archivos.length ? 'Agregar otra página' : 'Toma o elige la foto del documento';
+function numeroDe(id) {
+  return Number($(id).value.replace(/\D/g, ''));
+}
+
+const memoria = { cola: new Map(), borrador: new Map() };
+let base = null;
+
+function abrirBase() {
+  if (!base) {
+    base = new Promise((resolver, rechazar) => {
+      const pedido = indexedDB.open('rendiciones', 1);
+      pedido.onupgradeneeded = () => ['cola', 'borrador'].forEach(n => pedido.result.createObjectStore(n));
+      pedido.onsuccess = () => resolver(pedido.result);
+      pedido.onerror = () => rechazar(pedido.error);
+    });
+  }
+  return base;
+}
+
+async function almacen(nombre, modo, accion) {
+  const db = await abrirBase();
+  return new Promise((resolver, rechazar) => {
+    const transaccion = db.transaction(nombre, modo);
+    const pedido = accion(transaccion.objectStore(nombre));
+    transaccion.oncomplete = () => resolver(pedido.result);
+    transaccion.onerror = transaccion.onabort = () => rechazar(transaccion.error);
+  });
+}
+
+async function guardarLocal(nombre, clave, valor) {
+  try {
+    await almacen(nombre, 'readwrite', a => a.put(valor, clave));
+    memoria[nombre].delete(clave);
+    return true;
+  } catch (error) {
+    memoria[nombre].set(clave, valor);
+    return false;
+  }
+}
+
+async function borrarLocal(nombre, clave) {
+  memoria[nombre].delete(clave);
+  try { await almacen(nombre, 'readwrite', a => a.delete(clave)); } catch (error) {}
+}
+
+async function todosLocal(nombre) {
+  let lista = [];
+  try { lista = await almacen(nombre, 'readonly', a => a.getAll()); } catch (error) {}
+  return lista.concat(Array.from(memoria[nombre].values()));
+}
+
+function zonaDeFotos(contenedor, alCambiar) {
+  const zona = { archivos: [], procesando: 0 };
+  const entrada = propiedades => crear('input', Object.assign({ type: 'file', onchange: agregar }, propiedades));
+  const camara = entrada({ accept: 'image/*', className: 'camara' });
+  camara.setAttribute('capture', 'environment');
+  const zonaCamara = crear('label', { className: 'foto' });
+  const textoCamara = crear('span', { textContent: 'Tomar foto de la boleta' });
+  const vistas = crear('div', { className: 'vistas' });
+  const borrosa = crear('p', { className: 'borrosa', hidden: true, textContent: 'La foto salió borrosa. Quítala y tómala de nuevo, con buena luz y sin mover el celular.' });
+  borrosa.setAttribute('role', 'status');
+  zonaCamara.append(textoCamara, camara);
+  contenedor.replaceChildren(
+    zonaCamara,
+    crear('label', { className: 'foto segunda' }, crear('span', { textContent: 'Elegir foto o PDF guardado' }), entrada({ accept: 'image/*,application/pdf', multiple: true, className: 'galeria' })),
+    vistas, borrosa);
+
+  async function agregar(evento) {
+    const elegidos = Array.from(evento.target.files);
+    evento.target.value = '';
+    avisar('');
+    if (zona.archivos.length + elegidos.length > 3) return avisar('Puedes adjuntar hasta 3 páginas por gasto. Si son boletas distintas, guarda un gasto por cada una.', true);
+    zona.procesando++;
+    try {
+      for (const archivo of elegidos) zona.archivos.push(await preparar(archivo));
+    } catch (error) {
+      avisar(error.message, true);
+    } finally {
+      zona.procesando--;
+      zona.mostrar();
+      alCambiar();
+    }
+  }
+
+  zona.mostrar = () => {
+    vistas.replaceChildren(...zona.archivos.map((a, i) => {
+      const quitar = crear('button', { type: 'button', textContent: 'Quitar', onclick: () => { zona.archivos.splice(i, 1); zona.mostrar(); alCambiar(); } });
+      quitar.setAttribute('aria-label', 'Quitar archivo ' + (i + 1));
+      return crear('div', { className: 'vista' }, a.imagen ? crear('img', { src: a.imagen, alt: 'Documento ' + (i + 1) }) : crear('span', { textContent: 'PDF' }), quitar);
+    }));
+    borrosa.hidden = !zona.archivos.some(a => a.borrosa);
+    zonaCamara.classList.toggle('segunda', zona.archivos.length > 0);
+    textoCamara.textContent = zona.archivos.length ? 'Agregar otra página de la misma boleta' : 'Tomar foto de la boleta';
+  };
+  zona.poner = lista => { zona.archivos = lista; zona.mostrar(); };
+  return zona;
 }
 
 function leerArchivo(archivo) {
@@ -315,186 +429,389 @@ function estaBorrosa(origen) {
   return conTexto >= 4 && borrosos / conTexto > 0.4;
 }
 
-const casillas = { monto: 'monto', fecha: 'fecha', numero: 'numero', rut: 'rut', empresa: 'empresa', documento: 'documentos' };
-
-function quitarMarca(campo) {
-  leidos.delete(campo);
-  const e = $(casillas[campo]);
-  e.classList.remove('leido');
-  const nota = e.parentElement.querySelector('.leido-nota');
-  if (nota) nota.remove();
-  $('revision').hidden = !leidos.size;
+function ajustarRapido() {
+  const sin = $('sinDocumento').checked;
+  const conDetalle = elegido('tipo') === 'Otros';
+  $('fotos').hidden = sin;
+  $('campoMotivo').hidden = !sin;
+  $('campoFecha').hidden = !sin;
+  $('tituloExtra').textContent = sin ? 'Monto y fecha' : conDetalle ? 'Describe el gasto' : 'Agregar monto o detalle (opcional)';
+  if (sin || conDetalle) $('extra').open = true;
 }
 
-function valorDe(campo) {
-  return campo === 'documento' ? documentoElegido() : $(casillas[campo]).value;
+function ajustarDetalle() {
+  const sin = $('dSinDocumento').checked;
+  $('dZonaFoto').hidden = sin || !editando || editando.estado !== 'Observado';
+  $('dCampoMotivo').hidden = !sin;
+  $('datosDocumento').hidden = sin;
+  $('etiquetaNumero').textContent = elegido('documento') === 'Otro comprobante' ? 'Número del documento (si tiene)' : 'Número del documento';
+  $('etiquetaRut').textContent = elegido('documento') === 'Factura' ? 'RUT del proveedor' : 'RUT del comercio (opcional)';
+  $('etiquetaDescripcion').textContent = $('dTipo').value === 'Otros' ? 'Detalle' : 'Detalle (opcional)';
 }
 
-function poner(campo, valor) {
-  if (campo === 'documento') document.querySelectorAll('input[name=documento]').forEach(e => { e.checked = e.value === valor; });
-  else if (campo === 'monto') $('monto').value = valor ? pesos(valor) : '';
-  else $(casillas[campo]).value = valor;
+function camposRapidos() {
+  return { sinDocumento: $('sinDocumento').checked, tipo: elegido('tipo'), empresa: $('empresa').value, motivo: $('motivo').value.trim(),
+    monto: numeroDe('monto'), fecha: $('sinDocumento').checked ? $('fecha').value : '', descripcion: $('descripcion').value.trim() };
 }
 
-function olvidarLectura() {
-  turnoLectura++;
-  lectura = '';
-  Array.from(leidos).forEach(campo => {
-    poner(campo, campo === 'empresa' ? recordar() : '');
-    quitarMarca(campo);
-  });
-  $('lectura').hidden = true;
-  $('revisado').checked = false;
-  ajustar();
+function guardarBorrador() {
+  clearTimeout(relojBorrador);
+  relojBorrador = setTimeout(() => {
+    const campos = camposRapidos();
+    const vacio = !fotos.archivos.length && !campos.tipo && !campos.sinDocumento && !campos.monto && !campos.descripcion;
+    if (vacio) borrarLocal('borrador', 'actual');
+    else guardarLocal('borrador', 'actual', { token, campos, archivos: fotos.archivos });
+  }, 500);
 }
 
-async function leerFoto(base64) {
-  const turno = ++turnoLectura;
-  $('lectura').textContent = 'Leyendo la foto… Puedes seguir completando.';
-  $('lectura').hidden = false;
-  let r;
-  try {
-    r = await llamar('leerDocumento', sesion, base64);
-  } catch (error) {
-    if (turno === turnoLectura) $('lectura').textContent = 'No se pudo leer la foto. Completa los datos a mano.';
-    return;
-  }
-  if (turno !== turnoLectura || $('sinDocumento').checked) return;
-  lectura = r.id;
-  Object.keys(casillas).forEach(campo => {
-    const valor = r.campos[campo];
-    const automatico = campo === 'empresa';
-    if (!valor || tocados.has(campo) || (!automatico && valorDe(campo))) return;
-    poner(campo, valor);
-    leidos.add(campo);
-    const e = $(casillas[campo]);
-    const duda = r.dudosos.includes(campo);
-    e.classList.add('leido');
-    const propina = campo === 'monto' && r.propina ? ' No incluye la propina de ' + pesos(r.propina) + '.' : '';
-    e.after(crear('p', { className: 'leido-nota' + (duda ? ' duda' : ''), textContent: (duda ? 'Leído de la foto, sin certeza. Compáralo con la boleta.' : 'Leído de la foto.') + propina }));
-  });
-  $('revision').hidden = !leidos.size;
-  $('revisado').checked = false;
-  const nombres = { monto: 'el monto', fecha: 'la fecha', documento: 'el tipo de documento', numero: 'el número' };
-  const vacios = Object.keys(nombres).filter(campo => !valorDe(campo)).map(campo => nombres[campo]);
-  $('lectura').textContent = leidos.size
-    ? 'Listo: revisa los datos marcados.' + (vacios.length ? ' No se pudo leer ' + vacios.join(', ') + '. Si la foto cortó la boleta, tómala de nuevo completa.' : '')
-    : 'No se pudieron leer los datos. Complétalos a mano.';
-  ajustar();
-}
-
-function limpiar() {
-  olvidarLectura();
-  tocados.clear();
-  $('formulario').reset();
-  archivos = [];
-  corrige = '';
+function limpiarRapido() {
+  clearTimeout(relojBorrador);
+  $('rapido').reset();
+  $('extra').open = false;
+  fotos.poner([]);
   $('fecha').max = hoy();
   $('empresa').value = recordar();
   if ($('empresa').selectedIndex < 0) $('empresa').value = '';
-  $('corrigiendo').hidden = true;
-  $('enviar').textContent = 'Enviar gasto';
-  nuevoEnvio();
-  mostrarVistas();
-  ajustar();
+  empresaTocada = false;
+  ajustarRapido();
+}
+
+async function recuperarBorrador() {
+  const borrador = (await todosLocal('borrador'))[0];
+  if (!borrador || borrador.token !== token) return;
+  const c = borrador.campos;
+  fotos.poner(borrador.archivos);
+  $('sinDocumento').checked = c.sinDocumento;
+  marcar('tipo', c.tipo);
+  if (c.empresa) $('empresa').value = c.empresa;
+  $('motivo').value = c.motivo;
+  $('monto').value = c.monto ? pesos(c.monto) : '';
+  $('fecha').value = c.fecha;
+  $('descripcion').value = c.descripcion;
+  $('extra').open = Boolean(c.monto || c.descripcion);
+  ajustarRapido();
+  avisar('Recuperé el gasto que estabas ingresando.');
+}
+
+function mios() {
+  return cola.filter(p => p.token === token);
 }
 
 function ver(vista) {
   vistaActual = vista;
-  $('formulario').hidden = vista !== 'formulario';
-  $('lista').hidden = vista !== 'lista';
-  $('irRendir').setAttribute('aria-current', vista === 'formulario');
-  $('irLista').setAttribute('aria-current', vista === 'lista');
+  ['rapido', 'detalle', 'lista'].forEach(v => { $(v).hidden = v !== vista; });
+  $('irRendir').setAttribute('aria-current', vista === 'rapido');
+  $('irLista').setAttribute('aria-current', vista !== 'rapido');
+}
+
+function lineasDeSaldo() {
+  const varias = datos.saldos.length > 1;
+  const lineas = datos.saldos.map(s => {
+    const falta = s.saldo - s.revision;
+    const partes = [];
+    if (falta > 0) partes.push('te falta rendir ' + pesos(falta));
+    if (s.saldo < 0) partes.push('tienes ' + pesos(s.saldo) + ' por cobrar');
+    if (s.revision) partes.push(pesos(s.revision) + ' en revisión');
+    const texto = partes.join(', ');
+    return varias ? nombreEmpresa(s.empresa) + ': ' + texto : texto.charAt(0).toUpperCase() + texto.slice(1);
+  });
+  return lineas.length ? lineas : ['No tienes saldo pendiente'];
+}
+
+function enumerar(lista) {
+  return lista.length > 1 ? lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1] : lista[0];
+}
+
+function nombreEmpresa(codigo) {
+  const e = datos.empresas.find(x => x.codigo === codigo);
+  return e ? e.nombre : codigo;
 }
 
 function pintar(nuevos) {
   const primera = !datos;
   datos = nuevos;
+  recordar(JSON.stringify(datos), 'datos');
   $('titulo').textContent = 'Hola, ' + datos.nombre.split(' ')[0];
   $('saldo').hidden = false;
-  $('saldo').textContent = datos.saldo > 0 ? 'Te falta rendir ' + pesos(datos.saldo) : datos.saldo < 0 ? 'Tienes ' + pesos(datos.saldo) + ' por cobrar' : 'No tienes saldo pendiente';
-  if (primera) {
-    $('tipo').replaceChildren(new Option('Elige una opción', ''), ...datos.tipos.map(t => new Option(t, t)));
-    $('empresa').replaceChildren(new Option('Elige una opción', ''), ...datos.empresas.map(e => new Option(e.nombre, e.codigo)));
-    $('documentos').replaceChildren(...datos.documentos.map(d =>
-      crear('label', {}, crear('input', { type: 'radio', name: 'documento', value: d, onchange: ajustar }), crear('span', { textContent: d }))));
-    limpiar();
-  }
-  const nombres = Object.fromEntries(datos.empresas.map(e => [e.codigo, e.nombre]));
-  $('lista').replaceChildren(...(datos.gastos.length ? datos.gastos.map(g => {
-    const caja = crear('article', { className: 'gasto' },
-      crear('div', { className: 'linea' }, crear('span', { textContent: g.tipo }), crear('span', { textContent: pesos(g.monto) })),
-      crear('p', { textContent: g.descripcion }),
-      crear('p', { className: 'ayuda', textContent: g.fecha.split('-').reverse().join('-') + ', ' + (nombres[g.empresa] || g.empresa) + ', ' + g.id }),
-      crear('p', { className: 'estado ' + g.estado, textContent: g.estado === 'Pendiente' ? 'En revisión' : g.estado }));
-    if (g.comentario && g.estado !== 'Pendiente') caja.append(crear('p', { textContent: g.comentario }));
-    if (g.estado === 'Observado') caja.append(crear('button', { type: 'button', textContent: 'Corregir', onclick: () => corregir(g) }));
-    return caja;
-  }) : [crear('p', { textContent: 'Todavía no has rendido gastos.' })]));
+  $('saldo').replaceChildren(...lineasDeSaldo().map(t => crear('p', { textContent: t })));
+  pintarOpciones();
+  if (primera) limpiarRapido();
+  pintarLista();
 }
 
-function corregir(g) {
-  limpiar();
+function pintarOpciones() {
+  const actuales = JSON.stringify([datos.tipos, datos.documentos, datos.empresas]);
+  if (actuales === listasPintadas) return;
+  listasPintadas = actuales;
+  const elegidos = { tipo: elegido('tipo'), empresa: $('empresa').value, documento: elegido('documento'), dTipo: $('dTipo').value, dEmpresa: $('dEmpresa').value };
+  const boton = (nombre, valor, alElegir) => crear('label', {}, crear('input', { type: 'radio', name: nombre, value: valor, onchange: alElegir }), crear('span', { textContent: valor }));
+  $('tipos').replaceChildren(...datos.tipos.map(t => boton('tipo', t, ajustarRapido)));
+  $('documentos').replaceChildren(...datos.documentos.map(d => boton('documento', d, ajustarDetalle)));
+  $('dTipo').replaceChildren(new Option('Elige una opción', ''), ...datos.tipos.map(t => new Option(t, t)));
+  ['empresa', 'dEmpresa'].forEach(id => $(id).replaceChildren(new Option('Elige una opción', ''), ...datos.empresas.map(e => new Option(e.nombre, e.codigo))));
+  marcar('tipo', elegidos.tipo);
+  marcar('documento', elegidos.documento);
+  ['empresa', 'dTipo', 'dEmpresa'].forEach(id => { $(id).value = elegidos[id]; });
+}
+
+function pintarLista() {
+  const propios = mios();
+  const porRevisar = datos.gastos.filter(g => g.estado === 'Observado' || (g.estado === 'Pendiente' && !g.confirmado)).length;
+  const avisos = propios.length + porRevisar;
+  $('irLista').textContent = 'Mis gastos' + (avisos ? ' (' + avisos + ')' : '');
+  const listos = propios.filter(p => !p.error).length;
+  $('cinta').hidden = !listos && !sinSenal;
+  $('enviarAhora').hidden = !listos || Boolean(enviando);
+  $('textoCinta').textContent = enviando ? 'Enviando ' + (listos === 1 ? '1 gasto' : listos + ' gastos') + '… Puedes seguir usando la app.'
+    : listos ? (listos === 1 ? '1 gasto guardado' : listos + ' gastos guardados') + ' en este celular, por enviar. ' + (conFalla ? 'El servidor tuvo un problema: se intentará de nuevo.' : (listos === 1 ? 'Se envía' : 'Se envían') + ' al abrir la app con señal.')
+      : 'Sin señal. Puedes seguir guardando gastos.';
+  const tarjetas = propios.map(tarjetaLocal).concat(datos.gastos.map(tarjetaGasto));
+  $('gastos').replaceChildren(...(tarjetas.length ? tarjetas : [crear('p', { textContent: 'Todavía no has rendido gastos.' })]));
+}
+
+function tarjetaLocal(p) {
+  const g = p.gasto;
+  const imagen = g.archivos.length && !g.archivos[0].startsWith('JVBER') ? [crear('img', { src: 'data:image/jpeg;base64,' + g.archivos[0], alt: '' })] : [];
+  const caja = crear('article', { className: 'gasto local' }, crear('div', { className: 'cuerpo' }, ...imagen, crear('div', {},
+    crear('p', { textContent: g.tipo + (g.monto ? ', ' + pesos(g.monto) : '') }),
+    crear('p', { className: 'ayuda', textContent: nombreEmpresa(g.empresa) }),
+    crear('p', { className: 'estado Enviar', textContent: p.error ? 'No se pudo enviar: ' + p.error : enviando === p.envio ? 'Enviando…' : 'Guardado en el celular, por enviar' }))));
+  if (enviando !== p.envio) {
+    const descartar = crear('button', { type: 'button', textContent: 'Descartar' });
+    descartar.onclick = async () => {
+      if (descartar.dataset.seguro) {
+        cola = cola.filter(x => x !== p);
+        await borrarLocal('cola', p.envio);
+        return pintarLista();
+      }
+      descartar.dataset.seguro = 'si';
+      descartar.textContent = 'Sí, borrar este gasto y su foto';
+    };
+    if (p.error) caja.append(crear('button', { type: 'button', textContent: 'Intentar de nuevo', onclick: () => { p.error = ''; enviarCola(); } }));
+    caja.append(descartar);
+  }
+  return caja;
+}
+
+function tarjetaGasto(g) {
+  const revisar = g.estado === 'Pendiente' && !g.confirmado;
+  const documento = g.documento ? g.documento + (g.numero ? ' N° ' + g.numero : '') : '';
+  const estado = revisar ? (g.faltan.length ? 'Recibido. Falta completar ' + enumerar(g.faltan) + '.' : 'Recibido. ¿Están bien estos datos?')
+    : { Pendiente: 'En revisión', Observado: 'Necesita corrección' }[g.estado] || g.estado;
+  const caja = crear('article', { className: 'gasto' },
+    crear('div', { className: 'linea' }, crear('span', { textContent: g.tipo }), crear('span', { textContent: g.monto ? pesos(g.monto) : 'Sin monto' })),
+    ...(g.descripcion ? [crear('p', { textContent: g.descripcion })] : []),
+    crear('p', { className: 'ayuda', textContent: [g.fecha && dia(g.fecha), documento, nombreEmpresa(g.empresa), g.id].filter(Boolean).join(', ') }),
+    crear('p', { className: 'estado ' + (revisar ? 'Revisar' : g.estado), textContent: estado }));
+  const otraEmpresa = (g.alerta.match(/a nombre de ([^·]+)/) || [])[1];
+  if (otraEmpresa && g.estado === 'Pendiente') caja.append(crear('p', { textContent: 'Ojo: el documento está a nombre de ' + nombreEmpresa(otraEmpresa.trim()) + '. Si corresponde, cambia la empresa.' }));
+  if (g.comentario && g.estado !== 'Pendiente') caja.append(crear('p', { textContent: g.comentario }));
+  const accion = (texto, alTocar) => caja.append(crear('button', { type: 'button', textContent: texto, onclick: alTocar }));
+  if (g.estado === 'Observado') accion('Corregir', () => editar(g));
+  if (g.estado === 'Pendiente') {
+    const sumable = g.propina && g.monto === g.montoLeido;
+    if (revisar && !g.faltan.length && !sumable) accion('Sí, están bien', evento => confirmar(evento.target, g, g.monto));
+    if (!g.faltan.length && sumable) {
+      accion('Pagué con propina: ' + pesos(g.monto + g.propina), evento => confirmar(evento.target, g, g.monto + g.propina));
+      if (revisar) accion('Pagué sin propina: ' + pesos(g.monto), evento => confirmar(evento.target, g, g.monto));
+    }
+    accion(g.faltan.length ? 'Completar datos' : 'Cambiar datos', () => editar(g));
+  }
+  return caja;
+}
+
+async function confirmar(boton, g, monto) {
+  boton.disabled = true;
+  boton.textContent = 'Guardando…';
   avisar('');
-  corrige = g.id;
-  $('corrigiendo').textContent = 'Corrige ' + g.id + ': ' + g.comentario + (g.tieneRespaldo ? ' La foto anterior se mantiene si no subes otra.' : '');
-  $('corrigiendo').hidden = false;
-  $('monto').value = pesos(g.monto);
-  $('fecha').value = g.fecha;
-  $('tipo').value = g.tipo;
-  $('empresa').value = g.empresa;
-  $('descripcion').value = g.descripcion;
+  try {
+    const r = await llamar('completarGasto', sesion, g.id, { monto, fecha: g.fecha, documento: g.documento, numero: g.numero, rut: g.rut, tipo: g.tipo, empresa: g.empresa, descripcion: g.descripcion });
+    pintar(r.datos);
+    avisar('Listo. ' + g.id + ' quedó en revisión por ' + pesos(monto) + '.');
+  } catch (error) {
+    pintarLista();
+    avisar(error.message, true);
+  }
+}
+
+function editar(g) {
+  avisar('');
+  editando = g;
+  const observado = g.estado === 'Observado';
+  $('tituloDetalle').textContent = (observado ? 'Corrige ' : 'Datos de ') + g.id;
+  $('observacion').textContent = g.comentario;
+  $('observacion').hidden = !observado || !g.comentario;
+  dFotos.poner([]);
+  $('dMarca').hidden = !observado;
+  $('dSinDocumento').checked = g.documento === 'Sin documento';
+  $('dMonto').value = g.monto ? pesos(g.monto) : '';
+  $('dFecha').max = hoy();
+  $('dFecha').value = g.fecha;
+  marcar('documento', g.documento);
   $('numero').value = g.numero;
   $('rut').value = g.rut;
-  $('motivo').value = g.motivo;
-  $('sinDocumento').checked = g.documento === 'Sin documento';
-  document.querySelectorAll('input[name=documento]').forEach(e => { e.checked = e.value === g.documento; });
-  $('enviar').textContent = 'Enviar corrección';
-  ajustar();
-  ver('formulario');
+  $('dMotivo').value = g.motivo;
+  $('dTipo').value = g.tipo;
+  $('dEmpresa').value = g.empresa;
+  $('dDescripcion').value = g.descripcion;
+  $('guardarDetalle').textContent = observado ? 'Enviar corrección' : 'Guardar datos';
+  ajustarDetalle();
+  ver('detalle');
   window.scrollTo(0, 0);
 }
 
-$('archivo').onchange = async evento => {
-  const elegidos = Array.from(evento.target.files);
-  evento.target.value = '';
-  avisar('');
-  const primera = !archivos.length;
-  if (archivos.length + elegidos.length > 3) return avisar('Puedes adjuntar hasta 3 archivos.', true);
-  procesando++;
+async function enviarCola() {
+  if (enviando || !sesion || !datos) return;
   try {
-    for (const archivo of elegidos) archivos.push(await preparar(archivo));
+    let siguiente;
+    while (sesion && (siguiente = mios().find(p => !p.error))) {
+      enviando = siguiente.envio;
+      conFalla = false;
+      pintarLista();
+      try {
+        const r = await llamar('enviarGasto', sesion, siguiente.gasto);
+        cola = cola.filter(p => p !== siguiente);
+        await borrarLocal('cola', siguiente.envio);
+        enviando = '';
+        pintar(r.datos);
+        if ($('mensaje').textContent === GUARDADO) $('mensaje').textContent = 'Gasto recibido con el número ' + r.id + '.';
+      } catch (error) {
+        if (error.codigo !== 'DATO') {
+          if (error.codigo === 'SESION') avisar('Ingresa tu PIN para enviar los gastos guardados en este celular.', true);
+          conFalla = error.codigo === 'ERROR' || error.codigo === 'ESPERA';
+          siguiente.fallas = (siguiente.fallas || 0) + (error.codigo === 'ERROR' ? 1 : 0);
+          if (siguiente.fallas < 5) break;
+          siguiente.fallas = 0;
+        }
+        siguiente.error = error.message;
+        await guardarLocal('cola', siguiente.envio, siguiente);
+      }
+    }
+  } finally {
+    enviando = '';
+    pintarLista();
+  }
+}
+
+async function actualizar() {
+  if (!sesion) return;
+  try { pintar(await llamar('misDatos', sesion)); } catch (error) {
+    if (error.codigo === 'RED') pintarLista();
+    else avisar(error.message, true);
+  }
+}
+
+async function sincronizar() {
+  if (!sesion || !datos || enviando) return;
+  if (mios().some(p => !p.error)) await enviarCola();
+  else await actualizar();
+}
+
+let empresaTocada = false;
+const fotos = zonaDeFotos($('fotos'), guardarBorrador);
+const dFotos = zonaDeFotos($('dFotos'), () => {});
+
+['monto', 'dMonto'].forEach(id => {
+  $(id).oninput = () => {
+    const numero = $(id).value.replace(/\D/g, '').slice(0, 9);
+    $(id).value = numero ? pesos(Number(numero)) : '';
+  };
+});
+$('rapido').addEventListener('input', guardarBorrador);
+$('empresa').onchange = () => { empresaTocada = true; };
+$('sinDocumento').onchange = ajustarRapido;
+$('dSinDocumento').onchange = ajustarDetalle;
+$('dTipo').onchange = ajustarDetalle;
+$('irRendir').onclick = () => { avisar(''); ver('rapido'); };
+$('irLista').onclick = () => { avisar(''); ver('lista'); sincronizar(); };
+$('volver').onclick = () => { avisar(''); ver('lista'); };
+$('enviarAhora').onclick = enviarCola;
+$('salir').onclick = () => {
+  if (mios().length) return avisar('Tienes gastos guardados en este celular. Envíalos o descártalos antes de cerrar la sesión.', true);
+  cerrarSesion();
+  recordar('', 'datos');
+  borrarLocal('borrador', 'actual');
+  datos = null;
+  $('saldo').hidden = true;
+  $('titulo').textContent = 'Rendición de gastos';
+  avisar('Cerraste la sesión en este celular.');
+};
+
+$('rapido').onsubmit = async evento => {
+  evento.preventDefault();
+  if (fotos.procesando) return avisar('La foto aún se está preparando. Espera un momento.', true);
+  const c = camposRapidos();
+  const faltan = [];
+  if (!c.sinDocumento && !fotos.archivos.length) faltan.push('la foto');
+  if (!c.tipo) faltan.push('qué pagaste');
+  if (!c.empresa) faltan.push('la empresa');
+  if (c.sinDocumento && c.motivo.length < 10) faltan.push('por qué no tienes el documento');
+  if (c.sinDocumento && !c.monto) faltan.push('el monto');
+  if (c.sinDocumento && !c.fecha) faltan.push('la fecha');
+  if (c.tipo === 'Otros' && c.descripcion.length < 5) faltan.push('el detalle del gasto');
+  if (faltan.length) return avisar('Falta ' + enumerar(faltan) + '.', true);
+  const envio = nuevoEnvio();
+  const pendiente = { envio, token, error: '', gasto: { ...c, envio, rapido: true, empresaPorDefecto: !empresaTocada, archivos: c.sinDocumento ? [] : fotos.archivos.map(a => a.base64) } };
+  $('guardar').disabled = true;
+  const guardado = await guardarLocal('cola', envio, pendiente);
+  $('guardar').disabled = false;
+  cola.push(pendiente);
+  recordar(c.empresa);
+  limpiarRapido();
+  await borrarLocal('borrador', 'actual');
+  ver('lista');
+  pintarLista();
+  avisar(guardado ? GUARDADO : 'Este celular no permite guardar gastos. No cierres la página hasta que se envíe.', !guardado);
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  enviarCola();
+};
+
+$('detalle').onsubmit = async evento => {
+  evento.preventDefault();
+  if (dFotos.procesando) return avisar('La foto aún se está preparando. Espera un momento.', true);
+  const observado = editando.estado === 'Observado';
+  const sin = $('dSinDocumento').checked;
+  const campos = { sinDocumento: sin, motivo: $('dMotivo').value.trim(), monto: numeroDe('dMonto'), fecha: $('dFecha').value, documento: sin ? '' : elegido('documento'),
+    numero: $('numero').value.trim(), rut: $('rut').value.trim(), tipo: $('dTipo').value, empresa: $('dEmpresa').value, descripcion: $('dDescripcion').value.trim() };
+  const faltan = [];
+  if (observado && !sin && !dFotos.archivos.length && !editando.tieneRespaldo) faltan.push('la foto');
+  if (!campos.monto) faltan.push('el monto');
+  if (!campos.fecha) faltan.push('la fecha');
+  if (!sin && !campos.documento) faltan.push('el tipo de documento');
+  if (!sin && campos.documento !== 'Otro comprobante' && !campos.numero) faltan.push('el número del documento');
+  if (campos.documento === 'Factura' && !campos.rut) faltan.push('el RUT del proveedor');
+  if (sin && campos.motivo.length < 10) faltan.push('por qué no tienes el documento');
+  if (!campos.tipo) faltan.push('el tipo de gasto');
+  if (!campos.empresa) faltan.push('la empresa');
+  if (campos.tipo === 'Otros' && campos.descripcion.length < 5) faltan.push('el detalle del gasto');
+  if (faltan.length) return avisar('Falta ' + enumerar(faltan) + '.', true);
+  const boton = $('guardarDetalle');
+  const texto = boton.textContent;
+  boton.disabled = true;
+  boton.textContent = 'Guardando…';
+  avisar('');
+  try {
+    const r = observado
+      ? await llamar('enviarGasto', sesion, { ...campos, envio: editando.envio || (editando.envio = nuevoEnvio()), corrige: editando.id, archivos: sin ? [] : dFotos.archivos.map(a => a.base64) })
+      : await llamar('completarGasto', sesion, editando.id, campos);
+    pintar(r.datos);
+    ver('lista');
+    avisar('Listo. ' + r.id + ' quedó en revisión.');
   } catch (error) {
     avisar(error.message, true);
   } finally {
-    procesando--;
-    mostrarVistas();
+    boton.disabled = false;
+    boton.textContent = texto;
   }
-  if (primera && archivos.length && !corrige) leerFoto(archivos[0].base64);
 };
 
-$('monto').oninput = () => {
-  const numero = $('monto').value.replace(/\D/g, '').slice(0, 9);
-  $('monto').value = numero ? pesos(Number(numero)) : '';
-};
-$('formulario').addEventListener('input', evento => {
-  const campo = evento.target.name === 'documento' ? 'documento' : Object.keys(casillas).find(c => casillas[c] === evento.target.id);
-  if (!campo) return;
-  tocados.add(campo);
-  if (leidos.has(campo)) quitarMarca(campo);
-});
-$('sinDocumento').onchange = ajustar;
-$('irRendir').onclick = () => { avisar(''); if (corrige) limpiar(); ver('formulario'); };
-$('irLista').onclick = async () => {
-  avisar('');
-  ver('lista');
-  try { pintar(await llamar('misDatos', sesion)); } catch (error) { avisar(error.message, true); }
-};
-
-function abrir(nuevos) {
-  pintar(nuevos);
+async function abrir(nuevos) {
+  $('acceso').hidden = true;
   $('app').hidden = false;
+  const primera = !datos;
+  pintar(nuevos);
   ver(vistaActual);
+  if (primera) await recuperarBorrador();
 }
 
 $('crearPin').onsubmit = async evento => {
@@ -506,11 +823,11 @@ $('crearPin').onsubmit = async evento => {
   boton.textContent = 'Guardando…';
   try {
     const r = await llamar('elegirPin', sesion, $('pinNuevo').value);
-    sesion = r.sesion;
+    sesion = recordar(r.sesion, 'sesion');
     evento.target.reset();
     evento.target.hidden = true;
-    abrir(r.datos);
-    avisar('Listo. Desde ahora entras con tu nuevo PIN.');
+    await abrir(r.datos);
+    avisar('Listo. En este celular no te volveremos a pedir el PIN.');
   } catch (error) {
     avisar(error.message, true);
   } finally {
@@ -539,7 +856,11 @@ $('acceso').onsubmit = async evento => {
     if (r.provisorio) {
       $('crearPin').reset();
       $('crearPin').hidden = false;
-    } else abrir(r.datos);
+    } else {
+      recordar(sesion, 'sesion');
+      await abrir(r.datos);
+      enviarCola();
+    }
   } catch (error) {
     $('pin').value = '';
     avisar(error.message, true);
@@ -549,58 +870,18 @@ $('acceso').onsubmit = async evento => {
   }
 };
 
-$('formulario').onsubmit = async evento => {
-  evento.preventDefault();
-  if (procesando) return avisar('La foto aún se está preparando. Espera un momento.', true);
-  const sin = $('sinDocumento').checked;
-  const observado = corrige && datos.gastos.find(g => g.id === corrige);
-  const gasto = {
-    envio, corrige, lectura, sinDocumento: sin, motivo: $('motivo').value.trim(), archivos: sin ? [] : archivos.map(a => a.base64),
-    monto: Number($('monto').value.replace(/\D/g, '')), fecha: $('fecha').value, documento: sin ? '' : documentoElegido(),
-    numero: $('numero').value.trim(), rut: $('rut').value.trim(), tipo: $('tipo').value, empresa: $('empresa').value, descripcion: $('descripcion').value.trim()
-  };
-  const faltan = [];
-  if (!sin && !archivos.length && !(observado && observado.tieneRespaldo)) faltan.push('la foto');
-  if (sin && gasto.motivo.length < 10) faltan.push('por qué no tienes el documento');
-  if (!gasto.monto) faltan.push('el monto');
-  if (!gasto.fecha) faltan.push('la fecha');
-  if (!sin && !gasto.documento) faltan.push('el tipo de documento');
-  if (!sin && gasto.documento !== 'Otro comprobante' && !gasto.numero) faltan.push('el número del documento');
-  if (!sin && gasto.documento === 'Factura' && !gasto.rut) faltan.push('el RUT del proveedor');
-  if (!gasto.tipo) faltan.push('el tipo de gasto');
-  if (!gasto.empresa) faltan.push('la empresa');
-  if (gasto.descripcion.length < 5) faltan.push('la descripción');
-  if (faltan.length) return avisar('Falta completar: ' + faltan.join(', ') + '.', true);
-
-  if (!sin && leidos.size && !$('revisado').checked) {
-    $('revisado').focus();
-    return avisar('Compara los datos marcados con la boleta y confirma que los revisaste.', true);
-  }
-
-  $('enviar').disabled = true;
-  $('enviar').textContent = 'Enviando…';
-  try {
-    const r = await llamar('enviarGasto', sesion, gasto);
-    recordar(gasto.empresa);
-    pintar(r.datos);
-    limpiar();
-    ver('lista');
-    avisar('Gasto enviado con el número ' + r.id + '. Quedó en revisión.');
-  } catch (error) {
-    avisar(error.message, true);
-  } finally {
-    $('enviar').disabled = false;
-    $('enviar').textContent = corrige ? 'Enviar corrección' : 'Enviar gasto';
-  }
-};
-
 const esApple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let instalador = null;
 
 if (!esApple) document.head.append(crear('link', { rel: 'manifest', href: 'manifest.webmanifest' }));
-if (token) recordar(token, 'acceso');
-else token = recordar(undefined, 'acceso');
+const anterior = recordar(undefined, 'acceso');
+if (token && token !== anterior) {
+  recordar(token, 'acceso');
+  recordar('', 'sesion');
+  recordar('', 'datos');
+}
+if (!token) token = anterior;
 $('campoEnlace').hidden = Boolean(token);
 $('instalar').hidden = instalada || !token;
 
@@ -616,10 +897,31 @@ $('botonInstalar').onclick = async () => {
   }
   if (esApple && !location.hash) history.replaceState(null, '', '#r=' + token);
   $('pasos').textContent = esApple
-    ? 'Con esta página abierta en Safari, toca Compartir (el cuadrado con una flecha), elige "Agregar a inicio" y confirma con "Agregar".'
+    ? 'Con esta página abierta en Safari, toca Compartir (el cuadrado con una flecha), elige "Agregar a inicio" y confirma con "Agregar". Después abre la app desde su ícono e ingresa tu PIN una vez, con señal.'
     : 'Con esta página abierta en Chrome, toca el menú de tres puntos, elige "Agregar a la pantalla principal" y luego "Instalar".';
   $('pasos').hidden = false;
 };
+
+window.addEventListener('online', sincronizar);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+setInterval(() => { if (!document.hidden && mios().some(p => !p.error)) enviarCola(); }, 60000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+async function iniciar() {
+  cola = await todosLocal('cola');
+  let guardados = null;
+  try { guardados = JSON.parse(recordar(undefined, 'datos') || 'null'); } catch (error) {}
+  sesion = token ? recordar(undefined, 'sesion') : '';
+  if (!sesion || !guardados) {
+    sesion = '';
+    $('acceso').hidden = false;
+    if (mios().length) avisar('Tienes gastos guardados en este celular. Ingresa tu PIN para enviarlos.');
+    return;
+  }
+  await abrir(guardados);
+  sincronizar();
+}
+iniciar();
 </script>
 </body>
 </html>
