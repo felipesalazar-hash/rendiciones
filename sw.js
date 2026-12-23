@@ -1,4 +1,4 @@
-const CACHE = 'rendiciones-7';
+const CACHE = 'rendiciones-8';
 const ARCHIVOS = ['./', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'];
 
 self.addEventListener('install', evento => {

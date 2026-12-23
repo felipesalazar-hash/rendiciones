@@ -68,7 +68,7 @@ textarea{min-height:84px;resize:vertical}
 #extra summary::before{content:'+';font-size:1.5rem;margin-right:10px}
 #extra[open] summary::before{content:'–'}
 #salir{width:100%;margin-top:18px;font-weight:400}
-.estado.Aprobado{color:var(--verde)}.estado.Observado{color:var(--ambar)}.estado.Rechazado{color:var(--rojo)}
+.estado.Aprobado{color:var(--verde)}.estado.Observado{color:var(--ambar)}.estado.Rechazado{color:var(--rojo)}.gasto.nulo{opacity:.75}
 .gasto button{width:100%;margin-top:10px;color:var(--verde);border-color:var(--verde)}
 #instalar{margin-top:28px;padding-top:20px;border-top:1px solid var(--linea)}
 #instalar button{width:100%;color:var(--verde);border-color:var(--verde)}
@@ -598,7 +598,7 @@ function tarjetaGasto(g) {
   const documento = g.documento ? g.documento + (g.numero ? ' N° ' + g.numero : '') : '';
   const estado = revisar ? (g.faltan.length ? 'Recibido. Falta completar ' + enumerar(g.faltan) + '.' : 'Recibido. ¿Están bien estos datos?')
     : { Pendiente: 'En revisión', Observado: 'Necesita corrección' }[g.estado] || g.estado;
-  const caja = crear('article', { className: 'gasto' },
+  const caja = crear('article', { className: 'gasto' + (g.estado === 'Anulado' ? ' nulo' : '') },
     crear('div', { className: 'linea' }, crear('span', { textContent: g.tipo }), crear('span', { textContent: g.monto ? pesos(g.monto) : 'Sin monto' })),
     ...(g.descripcion ? [crear('p', { textContent: g.descripcion })] : []),
     crear('p', { className: 'ayuda', textContent: [g.fecha && dia(g.fecha), documento, nombreEmpresa(g.empresa), g.id].filter(Boolean).join(', ') }),
@@ -617,7 +617,26 @@ function tarjetaGasto(g) {
     }
     accion(g.faltan.length ? 'Completar datos' : 'Cambiar datos', () => editar(g));
   }
+  if (g.estado === 'Pendiente' || g.estado === 'Observado') accion('Anular', evento => anular(evento.target, g));
   return caja;
+}
+
+async function anular(boton, g) {
+  if (!boton.dataset.seguro) {
+    boton.dataset.seguro = 'si';
+    boton.textContent = 'Sí, anular este gasto';
+    return;
+  }
+  boton.disabled = true;
+  boton.textContent = 'Anulando…';
+  avisar('');
+  try {
+    pintar((await llamar('anularGasto', sesion, g.id)).datos);
+    avisar('Anulaste el gasto ' + g.id + '. No se considerará en tu saldo.');
+  } catch (error) {
+    pintarLista();
+    avisar(error.message, true);
+  }
 }
 
 async function confirmar(boton, g, monto) {
