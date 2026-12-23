@@ -63,6 +63,12 @@ textarea{min-height:84px;resize:vertical}
 #instalar{margin-top:28px;padding-top:20px;border-top:1px solid var(--linea)}
 #instalar button{width:100%;color:var(--verde);border-color:var(--verde)}
 #instalar p{margin:12px 0 0}
+input.leido:not([type=radio]),select.leido{border:2px solid var(--verde);background:var(--claro)}
+.leido-nota{color:var(--verde);font-size:.92rem;font-weight:600;margin:6px 0 0}
+.leido-nota.duda{color:var(--ambar)}
+#lectura{margin-top:12px;font-weight:600;color:var(--verde)}
+#borrosa{background:#fdf1da;color:var(--ambar);border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:600}
+#revision{margin:0 0 12px}
 #pin,#pinNuevo,#pinRepetido{font-size:1.6rem;letter-spacing:.4em;text-align:center}
 </style>
 </head>
@@ -113,7 +119,9 @@ textarea{min-height:84px;resize:vertical}
           <label class="foto"><span id="textoFoto">Toma o elige la foto del documento</span>
             <input id="archivo" type="file" accept="image/*,application/pdf" multiple></label>
           <div id="vistas"></div>
-          <p class="ayuda" id="ayudaFoto">Que se lean el monto, la fecha y el número. También puedes subir un PDF.</p>
+          <p id="borrosa" role="status" hidden>La foto salió borrosa. Quítala y tómala de nuevo, con buena luz y sin mover el celular.</p>
+          <p id="lectura" role="status" hidden></p>
+          <p class="ayuda" id="ayudaFoto">Encuadra la boleta completa, de arriba a abajo, y espera a que enfoque. También puedes subir un PDF.</p>
         </div>
         <label class="marca"><input type="checkbox" id="sinDocumento">No tengo el documento</label>
       </div>
@@ -135,6 +143,7 @@ textarea{min-height:84px;resize:vertical}
       <div class="campo"><label for="tipo">Tipo de gasto</label><select id="tipo"></select></div>
       <div class="campo"><label for="empresa">Empresa</label><select id="empresa"></select></div>
       <div class="campo"><label for="descripcion">Descripción breve</label><textarea id="descripcion" maxlength="300" placeholder="Ej.: almuerzo en visita a terreno, 2 personas"></textarea></div>
+      <label class="marca" id="revision" hidden><input type="checkbox" id="revisado">Revisé los datos leídos de la foto</label>
       <button class="principal" id="enviar">Enviar gasto</button>
     </form>
 
@@ -154,6 +163,10 @@ let corrige = '';
 let envio = '';
 let procesando = 0;
 let vistaActual = 'formulario';
+let lectura = '';
+let turnoLectura = 0;
+const tocados = new Set();
+const leidos = new Set();
 
 async function llamar(funcion, ...argumentos) {
   let r;
@@ -209,6 +222,7 @@ function ajustar() {
   $('zonaFoto').hidden = sin;
   $('campoMotivo').hidden = !sin;
   $('datosDocumento').hidden = sin;
+  $('revision').hidden = sin || !leidos.size;
   $('campoRut').hidden = documentoElegido() !== 'Factura';
   $('etiquetaNumero').textContent = documentoElegido() === 'Otro comprobante' ? 'Número del documento (si tiene)' : 'Número del documento';
 }
@@ -217,9 +231,10 @@ function mostrarVistas() {
   $('vistas').replaceChildren(...archivos.map((a, i) => {
     const quitar = crear('button', { type: 'button', textContent: 'Quitar' });
     quitar.setAttribute('aria-label', 'Quitar archivo ' + (i + 1));
-    quitar.onclick = () => { archivos.splice(i, 1); mostrarVistas(); };
+    quitar.onclick = () => { archivos.splice(i, 1); if (!i) olvidarLectura(); mostrarVistas(); };
     return crear('div', { className: 'vista' }, a.imagen ? crear('img', { src: a.imagen, alt: 'Documento ' + (i + 1) }) : crear('span', { textContent: 'PDF' }), quitar);
   }));
+  $('borrosa').hidden = !archivos.some(a => a.borrosa);
   $('textoFoto').textContent = archivos.length ? 'Agregar otra página' : 'Toma o elige la foto del documento';
 }
 
@@ -245,20 +260,127 @@ async function preparar(archivo) {
       imagen.onerror = () => rechazar(new Error('No se pudo abrir la foto. Prueba tomándola de nuevo.'));
       imagen.src = direccion;
     });
-    const escala = Math.min(1, 2000 / Math.max(imagen.naturalWidth, imagen.naturalHeight));
+    const escala = Math.min(1, 2600 / Math.max(imagen.naturalWidth, imagen.naturalHeight));
     const lienzo = crear('canvas', { width: Math.round(imagen.naturalWidth * escala), height: Math.round(imagen.naturalHeight * escala) });
     const contexto = lienzo.getContext('2d');
     contexto.fillStyle = '#fff';
     contexto.fillRect(0, 0, lienzo.width, lienzo.height);
     contexto.drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
     const resultado = lienzo.toDataURL('image/jpeg', 0.82);
-    return { base64: resultado.split(',')[1], imagen: resultado };
+    return { base64: resultado.split(',')[1], imagen: resultado, borrosa: estaBorrosa(lienzo) };
   } finally {
     URL.revokeObjectURL(direccion);
   }
 }
 
+function percentil(ordenados, p) {
+  return ordenados[Math.min(ordenados.length - 1, Math.floor(ordenados.length * p))];
+}
+
+function estaBorrosa(origen) {
+  const escala = Math.min(1, 2000 / Math.max(origen.width, origen.height));
+  const ancho = Math.round(origen.width * escala);
+  const alto = Math.round(origen.height * escala);
+  const lienzo = crear('canvas', { width: ancho, height: alto });
+  const contexto = lienzo.getContext('2d', { willReadFrequently: true });
+  contexto.drawImage(origen, 0, 0, ancho, alto);
+  const puntos = contexto.getImageData(0, 0, ancho, alto).data;
+  const gris = new Uint8Array(ancho * alto);
+  for (let i = 0; i < gris.length; i++) gris[i] = (puntos[i * 4] * 77 + puntos[i * 4 + 1] * 150 + puntos[i * 4 + 2] * 29) >> 8;
+  const lado = 100;
+  let conTexto = 0;
+  let borrosos = 0;
+  for (let y = 0; y + lado <= alto; y += lado) {
+    for (let x = 0; x + lado <= ancho; x += lado) {
+      const tonos = new Uint8Array(lado * lado);
+      const saltos = new Uint8Array(lado * (lado - 1));
+      let k = 0;
+      for (let j = 0; j < lado; j++) {
+        for (let i = 0; i < lado; i++) {
+          const v = gris[(y + j) * ancho + x + i];
+          tonos[j * lado + i] = v;
+          if (i) saltos[k++] = Math.abs(v - gris[(y + j) * ancho + x + i - 1]);
+        }
+      }
+      tonos.sort();
+      saltos.sort();
+      const claro = percentil(tonos, 0.95);
+      const oscuro = percentil(tonos, 0.02);
+      const rango = claro - oscuro;
+      if (rango < 50 || claro < 110 || claro - percentil(tonos, 0.5) > rango * 0.3) continue;
+      conTexto++;
+      if (percentil(saltos, 0.995) / rango < 0.35) borrosos++;
+    }
+  }
+  return conTexto >= 4 && borrosos / conTexto > 0.4;
+}
+
+const casillas = { monto: 'monto', fecha: 'fecha', numero: 'numero', rut: 'rut', empresa: 'empresa', documento: 'documentos' };
+
+function quitarMarca(campo) {
+  leidos.delete(campo);
+  const e = $(casillas[campo]);
+  e.classList.remove('leido');
+  const nota = e.parentElement.querySelector('.leido-nota');
+  if (nota) nota.remove();
+  $('revision').hidden = !leidos.size;
+}
+
+function valorDe(campo) {
+  return campo === 'documento' ? documentoElegido() : $(casillas[campo]).value;
+}
+
+function poner(campo, valor) {
+  if (campo === 'documento') document.querySelectorAll('input[name=documento]').forEach(e => { e.checked = e.value === valor; });
+  else if (campo === 'monto') $('monto').value = valor ? pesos(valor) : '';
+  else $(casillas[campo]).value = valor;
+}
+
+function olvidarLectura() {
+  turnoLectura++;
+  lectura = '';
+  Array.from(leidos).forEach(campo => {
+    poner(campo, campo === 'fecha' ? hoy() : campo === 'empresa' ? recordar() : '');
+    quitarMarca(campo);
+  });
+  $('lectura').hidden = true;
+  $('revisado').checked = false;
+  ajustar();
+}
+
+async function leerFoto(base64) {
+  const turno = ++turnoLectura;
+  $('lectura').textContent = 'Leyendo la foto… Puedes seguir completando.';
+  $('lectura').hidden = false;
+  let r;
+  try {
+    r = await llamar('leerDocumento', sesion, base64);
+  } catch (error) {
+    if (turno === turnoLectura) $('lectura').textContent = 'No se pudo leer la foto. Completa los datos a mano.';
+    return;
+  }
+  if (turno !== turnoLectura || $('sinDocumento').checked) return;
+  lectura = r.id;
+  Object.keys(casillas).forEach(campo => {
+    const valor = r.campos[campo];
+    const automatico = campo === 'fecha' || campo === 'empresa';
+    if (!valor || tocados.has(campo) || (!automatico && valorDe(campo))) return;
+    poner(campo, valor);
+    leidos.add(campo);
+    const e = $(casillas[campo]);
+    const duda = r.dudosos.includes(campo);
+    e.classList.add('leido');
+    e.after(crear('p', { className: 'leido-nota' + (duda ? ' duda' : ''), textContent: duda ? 'Leído de la foto, sin certeza. Compáralo con la boleta.' : 'Leído de la foto.' }));
+  });
+  $('revision').hidden = !leidos.size;
+  $('revisado').checked = false;
+  $('lectura').textContent = leidos.size ? 'Listo: revisa los datos marcados y completa lo que falte.' : 'No se pudieron leer los datos. Complétalos a mano.';
+  ajustar();
+}
+
 function limpiar() {
+  olvidarLectura();
+  tocados.clear();
   $('formulario').reset();
   archivos = [];
   corrige = '';
@@ -333,6 +455,7 @@ $('archivo').onchange = async evento => {
   const elegidos = Array.from(evento.target.files);
   evento.target.value = '';
   avisar('');
+  const primera = !archivos.length;
   if (archivos.length + elegidos.length > 3) return avisar('Puedes adjuntar hasta 3 archivos.', true);
   procesando++;
   try {
@@ -343,12 +466,19 @@ $('archivo').onchange = async evento => {
     procesando--;
     mostrarVistas();
   }
+  if (primera && archivos.length && !corrige) leerFoto(archivos[0].base64);
 };
 
 $('monto').oninput = () => {
   const numero = $('monto').value.replace(/\D/g, '').slice(0, 9);
   $('monto').value = numero ? pesos(Number(numero)) : '';
 };
+$('formulario').addEventListener('input', evento => {
+  const campo = evento.target.name === 'documento' ? 'documento' : Object.keys(casillas).find(c => casillas[c] === evento.target.id);
+  if (!campo) return;
+  tocados.add(campo);
+  if (leidos.has(campo)) quitarMarca(campo);
+});
 $('sinDocumento').onchange = ajustar;
 $('irRendir').onclick = () => { avisar(''); if (corrige) limpiar(); ver('formulario'); };
 $('irLista').onclick = async () => {
@@ -421,7 +551,7 @@ $('formulario').onsubmit = async evento => {
   const sin = $('sinDocumento').checked;
   const observado = corrige && datos.gastos.find(g => g.id === corrige);
   const gasto = {
-    envio, corrige, sinDocumento: sin, motivo: $('motivo').value.trim(), archivos: sin ? [] : archivos.map(a => a.base64),
+    envio, corrige, lectura, sinDocumento: sin, motivo: $('motivo').value.trim(), archivos: sin ? [] : archivos.map(a => a.base64),
     monto: Number($('monto').value.replace(/\D/g, '')), fecha: $('fecha').value, documento: sin ? '' : documentoElegido(),
     numero: $('numero').value.trim(), rut: $('rut').value.trim(), tipo: $('tipo').value, empresa: $('empresa').value, descripcion: $('descripcion').value.trim()
   };
@@ -437,6 +567,11 @@ $('formulario').onsubmit = async evento => {
   if (!gasto.empresa) faltan.push('la empresa');
   if (gasto.descripcion.length < 5) faltan.push('la descripción');
   if (faltan.length) return avisar('Falta completar: ' + faltan.join(', ') + '.', true);
+
+  if (!sin && leidos.size && !$('revisado').checked) {
+    $('revisado').focus();
+    return avisar('Compara los datos marcados con la boleta y confirma que los revisaste.', true);
+  }
 
   $('enviar').disabled = true;
   $('enviar').textContent = 'Enviando…';
