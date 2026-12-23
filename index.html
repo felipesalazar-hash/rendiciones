@@ -340,7 +340,7 @@ function olvidarLectura() {
   turnoLectura++;
   lectura = '';
   Array.from(leidos).forEach(campo => {
-    poner(campo, campo === 'fecha' ? hoy() : campo === 'empresa' ? recordar() : '');
+    poner(campo, campo === 'empresa' ? recordar() : '');
     quitarMarca(campo);
   });
   $('lectura').hidden = true;
@@ -363,7 +363,7 @@ async function leerFoto(base64) {
   lectura = r.id;
   Object.keys(casillas).forEach(campo => {
     const valor = r.campos[campo];
-    const automatico = campo === 'fecha' || campo === 'empresa';
+    const automatico = campo === 'empresa';
     if (!valor || tocados.has(campo) || (!automatico && valorDe(campo))) return;
     poner(campo, valor);
     leidos.add(campo);
@@ -374,7 +374,11 @@ async function leerFoto(base64) {
   });
   $('revision').hidden = !leidos.size;
   $('revisado').checked = false;
-  $('lectura').textContent = leidos.size ? 'Listo: revisa los datos marcados y completa lo que falte.' : 'No se pudieron leer los datos. Complétalos a mano.';
+  const nombres = { monto: 'el monto', fecha: 'la fecha', documento: 'el tipo de documento', numero: 'el número' };
+  const vacios = Object.keys(nombres).filter(campo => !valorDe(campo)).map(campo => nombres[campo]);
+  $('lectura').textContent = leidos.size
+    ? 'Listo: revisa los datos marcados.' + (vacios.length ? ' No se pudo leer ' + vacios.join(', ') + '. Si la foto cortó la boleta, tómala de nuevo completa.' : '')
+    : 'No se pudieron leer los datos. Complétalos a mano.';
   ajustar();
 }
 
@@ -384,7 +388,6 @@ function limpiar() {
   $('formulario').reset();
   archivos = [];
   corrige = '';
-  $('fecha').value = hoy();
   $('fecha').max = hoy();
   $('empresa').value = recordar();
   if ($('empresa').selectedIndex < 0) $('empresa').value = '';
